@@ -1,0 +1,106 @@
+"""CRUD router for trips and their places."""
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
+
+from app.database import get_db
+from app.models import Place, Trip
+from app.schemas import TripCreate, TripListItem, TripOut, TripUpdate
+
+router = APIRouter(prefix="/trips", tags=["trips"])
+
+
+def _get_trip_or_404(trip_id: int, db: Session) -> Trip:
+    trip = db.execute(
+        select(Trip).options(selectinload(Trip.places)).where(Trip.id == trip_id)
+    ).scalar_one_or_none()
+    if trip is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Trip {trip_id} not found",
+        )
+    return trip
+
+
+@router.post(
+    "",
+    response_model=TripOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="일정 저장 (AI 생성 결과 포함)",
+)
+def create_trip(payload: TripCreate, db: Session = Depends(get_db)):
+    """일정을 저장한다. /generate-itinerary 결과를 itinerary 필드에 담아 저장하는 흐름을 포함."""
+    trip = Trip(
+        title=payload.title,
+        destination=payload.destination,
+        start_date=payload.start_date,
+        end_date=payload.end_date,
+        days=payload.days,
+        theme=payload.theme,
+        itinerary=payload.itinerary,
+    )
+    for p in payload.places:
+        trip.places.append(Place(**p.model_dump()))
+    db.add(trip)
+    db.commit()
+    db.refresh(trip)
+    return trip
+
+
+@router.get("", response_model=list[TripListItem], summary="일정 목록 조회")
+def list_trips(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    stmt = (
+        select(
+            Trip,
+            func.count(Place.id).label("place_count"),
+        )
+        .outerjoin(Place, Place.trip_id == Trip.id)
+        .group_by(Trip.id)
+        .order_by(Trip.created_at.desc(), Trip.id.desc())
+        .offset(skip)
+        .limit(limit)
+    )
+    rows = db.execute(stmt).all()
+    items = []
+    for trip, place_count in rows:
+        item = TripListItem.model_validate(trip)
+        item.place_count = place_count
+        items.append(item)
+    return items
+
+
+@router.get("/{trip_id}", response_model=TripOut, summary="일정 단건 조회")
+def get_trip(trip_id: int, db: Session = Depends(get_db)):
+    return _get_trip_or_404(trip_id, db)
+
+
+@router.put("/{trip_id}", response_model=TripOut, summary="일정 수정")
+def update_trip(trip_id: int, payload: TripUpdate, db: Session = Depends(get_db)):
+    trip = _get_trip_or_404(trip_id, db)
+
+    data = payload.model_dump(exclude_unset=True)
+    places = data.pop("places", None)
+
+    for field, value in data.items():
+        setattr(trip, field, value)
+
+    if places is not None:
+        # places를 보내면 기존 장소를 전부 교체 (전체 치환 정책)
+        trip.places = [Place(**p) for p in places]
+
+    db.commit()
+    db.refresh(trip)
+    return trip
+
+
+@router.delete("/{trip_id}", status_code=status.HTTP_204_NO_CONTENT, summary="일정 삭제")
+def delete_trip(trip_id: int, db: Session = Depends(get_db)):
+    trip = _get_trip_or_404(trip_id, db)
+    db.delete(trip)  # cascade로 places도 함께 삭제됨
+    db.commit()
+    return None
