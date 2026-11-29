@@ -2,7 +2,7 @@
  * Auth API client — wraps POST /auth/register, POST /auth/login, GET /auth/me
  */
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+const BASE_URL = import.meta.env.VITE_API_URL ?? '';
 
 export interface UserOut {
   id: number;

@@ -3,6 +3,7 @@
 import logging
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
 from app.routers import itinerary, trips
@@ -14,6 +15,14 @@ app = FastAPI(
     title="Japan Trip Planner API",
     description="일본 여행 일정 생성/저장 API (AI 일정 생성 + DB CRUD)",
     version="0.3.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # 개발 중에는 모두 허용
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(auth_router)
