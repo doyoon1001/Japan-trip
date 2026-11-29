@@ -125,6 +125,34 @@ class ItinerarySaveRequest(TripCreate):
     """POST /generate-itinerary/save — /generate-itinerary 결과에 places 등을 붙여 저장."""
 
 
+# ---------- Auth ----------
+class UserRegister(BaseModel):
+    email: str = Field(..., max_length=254, examples=["user@example.com"])
+    password: str = Field(..., min_length=8, description="최소 8자")
+    nickname: str = Field(..., min_length=1, max_length=50, examples=["여행자"])
+
+
+class UserLogin(BaseModel):
+    email: str
+    password: str
+
+
+class UserOut(BaseModel):
+    id: int
+    email: str
+    nickname: str
+    profile_image: str | None = None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
+
+
 # Re-export so routers can import from one place
 __all__ = [
     "PlaceBase",
@@ -138,4 +166,8 @@ __all__ = [
     "TripListItem",
     "ItineraryRequest",
     "ItinerarySaveRequest",
+    "UserRegister",
+    "UserLogin",
+    "UserOut",
+    "TokenOut",
 ]

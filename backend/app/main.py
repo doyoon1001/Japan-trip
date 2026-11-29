@@ -6,15 +6,17 @@ from fastapi import FastAPI
 
 from app.database import init_db
 from app.routers import itinerary, trips
+from app.routers.auth import router as auth_router
 
 logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(
     title="Japan Trip Planner API",
     description="일본 여행 일정 생성/저장 API (AI 일정 생성 + DB CRUD)",
-    version="0.2.0",
+    version="0.3.0",
 )
 
+app.include_router(auth_router)
 app.include_router(itinerary.router)
 app.include_router(trips.router)
 
