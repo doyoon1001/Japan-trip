@@ -207,10 +207,10 @@ trip_members (v1, 계획됨)
 
 ### Sprint 2 — AI 일정 고도화 (다음 스프린트, 🔨)
 
-- 🔨 `/generate-itinerary` structured output: LLM 응답을 일차별 장소 JSON으로 강제
-- 🔋 생성 결과를 바로 `POST /trips`로 저장하는 `POST /generate-and-save` 통합 엔드포인트
-- 🔋 Google Places API 좌표 보정 파이프라인
-- 🔋 `on_event` → lifespan 전환 (기술 부채 정리)
+- [x] AI 호출 비동기 전환 및 이벤트 루프 블로킹 해결
+    - [ ] OpenAI Structured Output 도입 (JSON 응답 강제)
+    - [ ] Google Maps Places API 연동 및 좌표 보정 파이프라인
+    - [ ] `on_event` → lifespan 전환 (기술 부채 정리)
 
 ### Sprint 3 — 프론트엔드 MVP (📋)
 

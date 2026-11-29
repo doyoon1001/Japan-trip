@@ -12,7 +12,7 @@ router = APIRouter(tags=["itinerary"])
 async def generate_itinerary_endpoint(request: ItineraryRequest):
     """OpenAI로 테마 기반 일본 여행 일정을 생성한다. (OPENAI_API_KEY 필요)"""
     try:
-        itinerary = generate_itinerary(request.destination, request.days, request.theme)
+        itinerary = await generate_itinerary(request.destination, request.days, request.theme)
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e))
     return {"itinerary": itinerary}

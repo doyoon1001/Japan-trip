@@ -96,4 +96,35 @@ r = check("DELETE /trips/2", client.delete("/trips/2"), 204)
 r = check("GET /trips (after delete)", client.get("/trips"), 200)
 assert [t["id"] for t in r.json()] == [1]
 
+# --- Edge case: 날짜 역전 ---
+r = check(
+    "POST /trips (end_date < start_date → 422)",
+    client.post("/trips", json={
+        **payload,
+        "title": "날짜 역전 테스트",
+        "start_date": "2027-03-10",
+        "end_date": "2027-03-05",
+    }),
+    422,
+)
+print("   date validation:", r.json()["detail"][0]["msg"])
+
+# --- Edge case: places=None vs places=[] ---
+r = check("POST /trips (for places test)", client.post("/trips", json={
+    **payload,
+    "title": "places 치환 테스트",
+    "places": [
+        {"name": "센소지", "day": 1, "visit_order": 1, "latitude": 35.7148, "longitude": 139.7967},
+    ],
+}), 201)
+tid = r.json()["id"]
+
+# places 생략(None) → 기존 장소 유지
+r = check("PUT /trips (places omitted → preserved)", client.put(f"/trips/{tid}", json={"title": "수정됨"}), 200)
+assert len(r.json()["places"]) == 1, "places 생략 시 기존 장소가 사라지면 안 됨"
+
+# places=[] → 전체 삭제
+r = check("PUT /trips (places=[] → all deleted)", client.put(f"/trips/{tid}", json={"places": []}), 200)
+assert len(r.json()["places"]) == 0, "places=[] 시 장소가 모두 삭제되어야 함"
+
 print("\nAll smoke tests passed ✅")

@@ -2,9 +2,7 @@
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from app.models import Place, Trip
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 # ---------- Place ----------
@@ -47,6 +45,12 @@ class TripBase(BaseModel):
     theme: str | None = Field(None, max_length=100)
     itinerary: str | None = Field(None, description="AI가 생성한 일정 본문")
 
+    @model_validator(mode="after")
+    def validate_dates(self) -> "TripBase":
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValueError("end_date는 start_date보다 같거나 늦어야 합니다.")
+        return self
+
 
 class TripCreate(TripBase):
     """POST /trips — 일정 저장. AI 생성 결과를 그대로 저장하는 데도 쓴다."""
@@ -55,7 +59,12 @@ class TripCreate(TripBase):
 
 
 class TripUpdate(BaseModel):
-    """PUT /trips/{id} — 부분 수정. places를 보내면 기존 장소를 전부 교체."""
+    """PUT /trips/{id} — 부분 수정.
+
+    - `places` 필드를 **생략(None)**하면 기존 장소를 그대로 유지한다.
+    - `places`를 **빈 배열(`[]`)**로 보내면 기존 장소를 전부 삭제한다.
+    - `places`에 값을 넣으면 기존 장소를 전부 교체(전체 치환)한다.
+    """
 
     title: str | None = Field(None, max_length=200)
     destination: str | None = Field(None, max_length=100)
@@ -64,7 +73,20 @@ class TripUpdate(BaseModel):
     days: int | None = Field(None, ge=1)
     theme: str | None = Field(None, max_length=100)
     itinerary: str | None = None
-    places: list[PlaceCreate] | None = None
+    places: list[PlaceCreate] | None = Field(
+        None,
+        description=(
+            "생략 시 기존 장소 유지 / "
+            "빈 배열([]) 시 전체 삭제 / "
+            "값 있으면 전체 교체"
+        ),
+    )
+
+    @model_validator(mode="after")
+    def validate_dates(self) -> "TripUpdate":
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValueError("end_date는 start_date보다 같거나 늦어야 합니다.")
+        return self
 
 
 class TripOut(TripBase):
@@ -105,8 +127,6 @@ class ItinerarySaveRequest(TripCreate):
 
 # Re-export so routers can import from one place
 __all__ = [
-    "Place",
-    "Trip",
     "PlaceBase",
     "PlaceCreate",
     "PlaceUpdate",
