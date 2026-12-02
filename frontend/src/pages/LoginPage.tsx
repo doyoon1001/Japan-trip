@@ -66,6 +66,10 @@ export default function LoginPage() {
         </form>
 
         <p className="auth-switch">
+          <Link to="/forgot-password">비밀번호를 잊으셨나요?</Link>
+        </p>
+
+        <p className="auth-switch">
           계정이 없으신가요?{' '}
           <Link to="/register">회원가입</Link>
         </p>

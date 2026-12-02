@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ItineraryTab from '../components/ItineraryTab';
+import { MapTab } from '../components/map/MapTab';
 import { API_BASE, getAuthHeaders } from '../router';
 import type { TripOut } from '../router';
 
@@ -165,53 +166,7 @@ export default function TripDetail() {
         <div className="bg-white rounded-b-xl shadow-sm p-6 sm:p-8 border-t-0 border border-gray-200">
           {activeTab === 'itinerary' && <ItineraryTab trip={trip} onUpdate={fetchTrip} />}
 
-          {activeTab === 'map' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-bold text-gray-900">여행 장소 지도 및 위치 정보</h3>
-                  <p className="text-sm text-gray-500">등록된 모든 장소의 좌표 및 지도 연동 링크입니다.</p>
-                </div>
-              </div>
-
-              {trip.places.length === 0 ? (
-                <div className="text-center py-12 bg-gray-50 rounded-xl border border-gray-200">
-                  <p className="text-gray-500 text-sm">등록된 장소가 없어 지도를 표시할 수 없습니다.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {trip.places.map((p, idx) => (
-                    <div key={p.id || idx} className="bg-gray-50 p-4 rounded-xl border border-gray-200 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs font-bold px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded">
-                            Day {p.day} • 순서 {p.visit_order}
-                          </span>
-                          <span className="text-xs text-gray-400">ID: {p.id}</span>
-                        </div>
-                        <h4 className="font-bold text-gray-900 text-md mb-1">{p.name}</h4>
-                        {p.description && <p className="text-sm text-gray-600 mb-2">{p.description}</p>}
-                        <div className="text-xs text-gray-500 space-y-0.5">
-                          <div>위도: {p.latitude}</div>
-                          <div>경도: {p.longitude}</div>
-                        </div>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-gray-200 flex justify-end">
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${p.latitude},${p.longitude}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="px-3 py-1.5 bg-indigo-600 text-white text-xs font-medium rounded-lg hover:bg-indigo-700 transition shadow-sm"
-                        >
-                          구글 지도에서 열기 ↗
-                        </a>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          {activeTab === 'map' && <MapTab trip={trip} />}
 
           {activeTab === 'chat' && (
             <div className="text-center py-16 bg-gray-50 rounded-xl border border-gray-200">

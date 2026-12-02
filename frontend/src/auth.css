@@ -70,6 +70,23 @@
   border-radius: 6px;
 }
 
+.auth-notice {
+  color: #15803d;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: rgba(34, 197, 94, 0.1);
+  border-radius: 6px;
+}
+
+.auth-btn-link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
 .auth-btn {
   width: 100%;
   padding: 11px;

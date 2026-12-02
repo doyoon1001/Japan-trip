@@ -22,7 +22,7 @@ export const apiClient = axios.create({
 
 // 요청 인터셉터: 인증 토큰 자동 주입 (localStorage)
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token');
+  const token = localStorage.getItem('japan_trip_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
