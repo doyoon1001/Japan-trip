@@ -153,6 +153,19 @@ class TokenOut(BaseModel):
     user: UserOut
 
 
+class PasswordForgotRequest(BaseModel):
+    email: str = Field(..., max_length=254)
+
+
+class PasswordResetRequest(BaseModel):
+    token: str
+    new_password: str = Field(..., min_length=8, description="최소 8자")
+
+
+class MessageOut(BaseModel):
+    message: str
+
+
 # Re-export so routers can import from one place
 __all__ = [
     "PlaceBase",
