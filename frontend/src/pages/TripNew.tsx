@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE, getAuthHeaders } from '../router';
-import type { PlaceBase } from '../router';
+import type { PlaceBase } from '../types/api';
 
 export default function TripNew() {
   const navigate = useNavigate();

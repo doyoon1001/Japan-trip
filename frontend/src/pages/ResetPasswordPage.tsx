@@ -1,10 +1,18 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { resetPassword } from '../api/auth';
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') ?? '';
+
+  // 토큰이 유출되거나 브라우저 히스토리에 남지 않도록 주소창에서 ?token=... 제거
+  useEffect(() => {
+    if (token && window.history.replaceState) {
+      const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
+      window.history.replaceState({ path: cleanUrl }, '', cleanUrl);
+    }
+  }, [token]);
 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');

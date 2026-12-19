@@ -14,7 +14,14 @@ load_dotenv()
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "change-me-in-production")
+# 기본값을 두지 않는다. 알려진 값으로 서명하면 누구나 JWT를 위조할 수 있으므로,
+# 설정이 없으면 서버가 아예 뜨지 않게 막는다.
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
+if not SECRET_KEY or SECRET_KEY == "change-me-in-production":
+    raise RuntimeError(
+        "JWT_SECRET_KEY 가 설정되지 않았습니다. backend/.env 에 긴 무작위 문자열을 넣어 주세요.\n"
+        '생성: python -c "import secrets; print(secrets.token_hex(32))"'
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "1440"))  # 24h default
 

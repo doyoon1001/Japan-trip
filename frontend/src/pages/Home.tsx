@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { API_BASE, getAuthHeaders } from '../router';
-import type { TripListItem } from '../router';
+import type { TripListItem } from '../types/api';
 
 export default function Home() {
   const { user, logout } = useAuth();

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { API_BASE, getAuthHeaders } from '../router';
-import type { PlaceBase, TripOut } from '../router';
+import type { PlaceBase, TripOut } from '../types/api';
 
 interface ItineraryTabProps {
   trip: TripOut;

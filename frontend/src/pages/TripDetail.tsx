@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ItineraryTab from '../components/ItineraryTab';
 import { MapTab } from '../components/map/MapTab';
 import { API_BASE, getAuthHeaders } from '../router';
-import type { TripOut } from '../router';
+import type { TripOut } from '../types/api';
 
 export default function TripDetail() {
   const { id } = useParams<{ id: string }>();

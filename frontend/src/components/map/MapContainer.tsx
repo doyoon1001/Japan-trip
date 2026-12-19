@@ -1,3 +1,4 @@
+import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { MapRef, ViewStateChangeEvent } from 'react-map-gl/maplibre';
 import Map from 'react-map-gl/maplibre';
@@ -35,7 +36,7 @@ export function MapContainer({
   const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
   // 스타일 로드 후 지명 레이어의 텍스트 필드를 한국어(name:ko -> name:en -> name)로 강제 변경
-  const handleStyleLoad = (event: any) => {
+  const handleStyleLoad = (event: { target: maplibregl.Map }) => {
     const map = event.target;
     const style = map.getStyle();
     if (!style || !style.layers) return;

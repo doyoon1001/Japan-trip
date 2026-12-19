@@ -14,6 +14,10 @@ class Trip(Base):
     __tablename__ = "trips"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # 여행을 만든 사용자. 본인 여행만 조회/수정/삭제할 수 있도록 소유권 검사에 쓴다.
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     destination: Mapped[str] = mapped_column(String(100), nullable=False)
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
