@@ -32,7 +32,7 @@ export function MapContainer({
   mapRef,
   className = "w-full h-full",
 }: MapContainerProps) {
-  // OpenFreeMap Positron style URL (깔끔한 밝은 톤, 여행 일정 핀이 잘 보임)
+  // OpenFreeMap Positron style URL (깔끔하고 안정적인 오픈소스 타일 스타일)
   const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
   // 스타일 로드 후 지명 레이어의 텍스트 필드를 한국어(name:ko -> name:en -> name)로 강제 변경

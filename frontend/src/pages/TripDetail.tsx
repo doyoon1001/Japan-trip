@@ -61,7 +61,7 @@ export default function TripDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
       </div>
     );
@@ -69,12 +69,12 @@ export default function TripDetail() {
 
   if (error || !trip) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
-        <div className="bg-red-50 border border-red-200 p-6 rounded-xl text-center max-w-md w-full">
-          <p className="text-red-700 font-medium mb-4">{error || '여행 정보를 찾을 수 없습니다.'}</p>
+      <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-4">
+        <div className="bg-white/80 backdrop-blur-xl border border-gray-200 p-8 rounded-3xl text-center max-w-md w-full shadow-sm">
+          <p className="text-red-600 font-semibold mb-6">{error || '여행 정보를 찾을 수 없습니다.'}</p>
           <button
             onClick={() => navigate('/')}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+            className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition shadow-sm active:scale-[0.98]"
           >
             홈으로 돌아가기
           </button>
@@ -84,101 +84,118 @@ export default function TripDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 pb-12">
-      {/* Header Banner */}
-      <div className="bg-indigo-600 text-white shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between mb-4">
+    <div className="min-h-screen bg-gray-100 text-gray-950 flex flex-col md:flex-row">
+      {/* Sidebar for Navigation / Context */}
+      <aside className="w-full md:w-72 bg-white/80 backdrop-blur-2xl border-r border-gray-200/80 p-6 flex flex-col justify-between shrink-0 shadow-sm z-20">
+        <div>
+          {/* Brand / Back */}
+          <div className="flex items-center space-x-3 mb-8">
             <button
               onClick={() => navigate('/')}
-              className="text-xs sm:text-sm text-indigo-100 hover:text-white flex items-center bg-indigo-700/50 px-3 py-1.5 rounded-lg transition"
+              className="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition"
+              title="홈으로"
             >
-              ← 목록으로 돌아가기
+              ←
             </button>
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={handleDeleteTrip}
-                className="text-xs bg-red-600/80 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg transition font-medium"
-              >
-                여행 삭제
-              </button>
+            <div>
+              <h1 className="text-base font-extrabold text-gray-900 tracking-tight truncate max-w-[160px]">
+                {trip.title}
+              </h1>
+              <p className="text-xs text-gray-500 font-medium">📍 {trip.destination}</p>
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Tab Navigation */}
+          <nav className="space-y-1.5">
+            <button
+              onClick={() => handleTabChange('itinerary')}
+              className={`w-full flex items-center px-4 py-2.5 rounded-xl font-semibold text-sm transition shadow-sm ${
+                activeTab === 'itinerary'
+                  ? 'bg-indigo-50 text-indigo-600'
+                  : 'text-gray-700 hover:bg-gray-100/80 font-medium'
+              }`}
+            >
+              <span className="mr-3 text-base">📅</span> 일정 관리
+            </button>
+            <button
+              onClick={() => handleTabChange('map')}
+              className={`w-full flex items-center px-4 py-2.5 rounded-xl font-semibold text-sm transition ${
+                activeTab === 'map'
+                  ? 'bg-indigo-50 text-indigo-600 shadow-sm'
+                  : 'text-gray-700 hover:bg-gray-100/80 font-medium'
+              }`}
+            >
+              <span className="mr-3 text-base">🗺️</span> 지도 보기
+            </button>
+            <button
+              onClick={() => handleTabChange('chat')}
+              className={`w-full flex items-center px-4 py-2.5 rounded-xl font-semibold text-sm transition ${
+                activeTab === 'chat'
+                  ? 'bg-indigo-50 text-indigo-600 shadow-sm'
+                  : 'text-gray-700 hover:bg-gray-100/80 font-medium'
+              }`}
+            >
+              <span className="mr-3 text-base">💬</span> AI 어시스턴트
+            </button>
+          </nav>
+        </div>
+
+        {/* Trip Meta & Delete Action */}
+        <div className="pt-6 border-t border-gray-200/60 mt-6 space-y-4">
+          <div className="bg-gray-50/80 p-3.5 rounded-2xl border border-gray-200/60 text-xs text-gray-600 space-y-1">
+            <p className="font-semibold text-gray-900">🗓️ {trip.start_date || '미정'} ~ {trip.end_date || '미정'}</p>
+            <p>총 기간: <span className="font-bold text-indigo-600">{trip.days}일</span> / 장소: <span className="font-bold text-indigo-600">{trip.places.length}개</span></p>
+          </div>
+          <button
+            onClick={handleDeleteTrip}
+            className="w-full py-2 px-3 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-semibold text-xs transition flex items-center justify-center space-x-1"
+          >
+            <span>🗑️ 여행 일정 삭제</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Workspace Body */}
+      <main className="flex-1 min-w-0 p-6 md:p-10 overflow-y-auto">
+        <div className="max-w-6xl mx-auto">
+          {/* Top Title Card */}
+          <div className="bg-white/80 backdrop-blur-xl border border-gray-200/80 rounded-3xl p-6 md:p-8 mb-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center space-x-2 mb-1">
-                <span className="bg-indigo-500/80 text-indigo-100 text-xs px-2.5 py-0.5 rounded-full font-semibold">
-                  {trip.destination}
+              <div className="flex items-center space-x-2 mb-2">
+                <span className="bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full">
+                  📍 {trip.destination}
                 </span>
                 {trip.theme && (
-                  <span className="bg-indigo-500/80 text-indigo-100 text-xs px-2.5 py-0.5 rounded-full">
+                  <span className="bg-gray-100 text-gray-600 text-xs font-medium px-3 py-1 rounded-full">
                     {trip.theme}
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold">{trip.title}</h1>
+              <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">{trip.title}</h2>
             </div>
-            <div className="text-sm text-indigo-100 bg-indigo-700/40 p-3 rounded-xl border border-indigo-500/30">
-              <p>🗓️ 일정 기간: {trip.start_date || '미정'} ~ {trip.end_date || '미정'} ({trip.days}일)</p>
-              <p className="mt-1">📍 총 장소 수: <span className="font-bold text-white">{trip.places.length}개</span></p>
+            <div className="text-xs md:text-sm text-gray-500 font-medium bg-gray-50 px-4 py-2.5 rounded-2xl border border-gray-200/60">
+              💡 탭을 전환하여 상세 일정과 지도를 확인할 수 있습니다.
             </div>
           </div>
+
+          {/* Tab Content Display */}
+          <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-sm p-6 md:p-8 border border-gray-200/80">
+            {activeTab === 'itinerary' && <ItineraryTab trip={trip} onUpdate={fetchTrip} />}
+
+            {activeTab === 'map' && <MapTab trip={trip} />}
+
+            {activeTab === 'chat' && (
+              <div className="text-center py-20 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+                <div className="text-5xl mb-3">💬</div>
+                <h3 className="text-lg font-bold text-gray-900">AI 어시스턴트 (준비 중)</h3>
+                <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
+                  AI와 실시간 대화를 통해 일정을 스마트하게 조정하고 추천받는 기능이 곧 제공됩니다.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-
-      {/* Navigation Tabs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
-        <div className="flex border-b border-gray-200 bg-white rounded-t-xl shadow-sm px-4 pt-2">
-          <button
-            onClick={() => handleTabChange('itinerary')}
-            className={`py-3 px-6 font-semibold text-sm border-b-2 transition ${
-              activeTab === 'itinerary'
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            📅 일정 탭
-          </button>
-          <button
-            onClick={() => handleTabChange('map')}
-            className={`py-3 px-6 font-semibold text-sm border-b-2 transition ${
-              activeTab === 'map'
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            🗺️ 지도 탭
-          </button>
-          <button
-            onClick={() => handleTabChange('chat')}
-            className={`py-3 px-6 font-semibold text-sm border-b-2 transition ${
-              activeTab === 'chat'
-                ? 'border-indigo-600 text-indigo-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            💬 채팅 탭 (MVP 제외)
-          </button>
-        </div>
-
-        {/* Tab Content Body */}
-        <div className="bg-white rounded-b-xl shadow-sm p-6 sm:p-8 border-t-0 border border-gray-200">
-          {activeTab === 'itinerary' && <ItineraryTab trip={trip} onUpdate={fetchTrip} />}
-
-          {activeTab === 'map' && <MapTab trip={trip} />}
-
-          {activeTab === 'chat' && (
-            <div className="text-center py-16 bg-gray-50 rounded-xl border border-gray-200">
-              <div className="text-4xl mb-3">💬</div>
-              <h3 className="text-lg font-bold text-gray-900">AI 채팅 기능 (MVP 범위 제외)</h3>
-              <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
-                현재 버전(MVP)에서는 채팅 탭이 비활성화되어 있습니다. 향후 AI 어시스턴트와 실시간 대화를 통해 일정을 수정할 수 있게 됩니다.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
