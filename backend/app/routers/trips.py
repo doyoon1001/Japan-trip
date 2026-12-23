@@ -13,7 +13,11 @@ from app.dependencies import get_current_user
 from app.models import Place, Trip, User
 from app.schemas import TripCreate, TripListItem, TripOut, TripUpdate
 
-router = APIRouter(prefix="/trips", tags=["trips"])
+router = APIRouter(
+    prefix="/trips",
+    tags=["trips"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 def _get_own_trip_or_404(trip_id: int, user: User, db: Session) -> Trip:

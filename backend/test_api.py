@@ -7,14 +7,17 @@ Uses FastAPI TestClient against an in-memory SQLite DB (no server, no OpenAI key
 """
 
 import os
+import sys
 import tempfile
 
 os.environ.pop("DATABASE_URL", None)
 os.environ.pop("OPENAI_API_KEY", None)
+os.environ["PYTHON_DOTENV_DISABLED"] = "1"
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-smoke-test")
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _tmpdir = tempfile.mkdtemp()
-os.environ["SQLITE_PATH"] = _tmpdir
+os.chdir(_tmpdir)
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -53,6 +56,19 @@ def check(name, resp, expected):
 # health
 r = check("GET /health", client.get("/health"), 200)
 print("   ", r.json())
+
+# --- Auth enforcement: unauthenticated requests must be rejected (401/403) ---
+for method, path, body in (
+    ("GET", "/trips", None),
+    ("POST", "/trips", {"title": "무인증", "destination": "도쿄", "days": 1, "places": []}),
+    ("GET", "/trips/1", None),
+    ("PUT", "/trips/1", {"title": "무인증 수정"}),
+    ("DELETE", "/trips/1", None),
+    ("POST", "/generate-itinerary", {"destination": "도쿄", "days": 2, "theme": "미식"}),
+):
+    resp = client.request(method, path, json=body)
+    assert resp.status_code in (401, 403), f"{method} {path} should require auth, got {resp.status_code}"
+    print(f"PASS  {method} {path} (unauthenticated)  -> {resp.status_code}")
 
 # create trip with places (simulating a saved AI itinerary)
 payload = {
@@ -99,6 +115,22 @@ assert [p["name"] for p in r.json()["places"]] == ["후시미이나리"]
 check("GET /trips/999", client.get("/trips/999", headers=auth_headers), 404)
 check("PUT /trips/999", client.put("/trips/999", json={"title": "x"}, headers=auth_headers), 404)
 check("DELETE /trips/999", client.delete("/trips/999", headers=auth_headers), 404)
+
+# --- Cross-user authorization (IDOR protection) ---
+db2 = SessionLocal()
+other_user = User(email="other@example.com", password_hash="dummy", nickname="타사용자")
+db2.add(other_user)
+db2.commit()
+db2.refresh(other_user)
+other_token = create_access_token(other_user.id, "other@example.com")
+db2.close()
+other_headers = {"Authorization": f"Bearer {other_token}"}
+
+r = check("GET /trips (other user sees empty list)", client.get("/trips", headers=other_headers), 200)
+assert r.json() == [], f"other user should not see test_user's trips: {r.json()}"
+check("GET /trips/1 (other user -> 404)", client.get("/trips/1", headers=other_headers), 404)
+check("PUT /trips/1 (other user -> 404)", client.put("/trips/1", json={"title": "탈취 시도"}, headers=other_headers), 404)
+check("DELETE /trips/1 (other user -> 404)", client.delete("/trips/1", headers=other_headers), 404)
 
 # generate-itinerary without key -> 503, server keeps working (now requires auth)
 r = check(

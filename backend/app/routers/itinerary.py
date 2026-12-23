@@ -7,7 +7,10 @@ from app.models import User
 from app.schemas import ItineraryRequest
 from app.services.ai import generate_itinerary
 
-router = APIRouter(tags=["itinerary"])
+router = APIRouter(
+    tags=["itinerary"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("/generate-itinerary", summary="AI 여행 일정 생성")
